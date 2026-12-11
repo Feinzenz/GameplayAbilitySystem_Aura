@@ -23,12 +23,15 @@ public:
 	void SetPlayerName(FString InPlayerName);
 	void SetSlotIndex(int32 InSlotIndex);
 	void SetMapName(FString InMapName);
-	
+	void SetPlayerStartTag(FName InPlayerStartTag);
+	void SetPlayerLevel(int32 InPlayerLevel);
 	
 	FString GetLoadSlotName() const {return LoadSlotName;};
 	FString GetPlayerName() const {return PlayerName;};
 	int32 GetSlotIndex() const {return SlotIndex;};
 	FString GetMapName() const {return MapName;};
+	FName GetPlayerStartTag() const {return PlayerStartTag;};
+	int32 GetPlayerLevel() const {return PlayerLevel;};
 
 	UPROPERTY(BlueprintAssignable)
 	FSetWidgetSwitcherIndex SetWidgetSwitcherIndex;
@@ -53,4 +56,10 @@ private:
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, FieldNotify, Setter, Getter, meta = (AllowPrivateAccess = "true"))
 	int32 SlotIndex;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, FieldNotify, Setter, Getter, meta = (AllowPrivateAccess = "true"))
+	FName PlayerStartTag;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, FieldNotify, Setter, Getter, meta = (AllowPrivateAccess = "true"))
+	int32 PlayerLevel;
 };
