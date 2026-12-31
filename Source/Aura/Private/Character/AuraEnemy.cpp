@@ -36,6 +36,11 @@ AAuraEnemy::AAuraEnemy()
 	GetCharacterMovement()->bUseControllerDesiredRotation = true;
 	
 	BaseWalkSpeed = 250.f;
+	
+	GetMesh()->SetCustomDepthStencilValue(CUSTOM_DEPTH_RED);
+	GetMesh()->MarkRenderStateDirty();
+	Weapon->SetCustomDepthStencilValue(CUSTOM_DEPTH_RED);
+	Weapon->MarkRenderStateDirty();
 }
 
 void AAuraEnemy::PossessedBy(AController* installedController)
@@ -51,18 +56,21 @@ void AAuraEnemy::PossessedBy(AController* installedController)
 	AuraAIController->GetBlackboardComponent()->SetValueAsBool(FName("RangedAttacker"), CharacterClass != ECharacterClass::Warrior);
 }
 
-void AAuraEnemy::HighlightActor()
+void AAuraEnemy::HighlightActor_Implementation()
 {
 	GetMesh()->SetRenderCustomDepth(true);
-	GetMesh()->SetCustomDepthStencilValue(CUSTOM_DEPTH_RED);
 	Weapon->SetRenderCustomDepth(true);
-	Weapon->SetCustomDepthStencilValue(CUSTOM_DEPTH_RED);
 }
 
-void AAuraEnemy::UnHighlightActor()
+void AAuraEnemy::UnHighlightActor_Implementation()
 {
 	GetMesh()->SetRenderCustomDepth(false);
 	Weapon->SetRenderCustomDepth(false);
+}
+
+void AAuraEnemy::SetMoveToLocation_Implementation(FVector& OutDestination)
+{
+	//Do Not change OutDestination
 }
 
 int32 AAuraEnemy::GetPlayerLevel_Implementation()
@@ -77,6 +85,7 @@ void AAuraEnemy::Die(const FVector& DeathImpulse)
 	{
 		AuraAIController->GetBlackboardComponent()->SetValueAsBool(FName("Dead"), true);		
 	}
+	SpawnLoot();
 	Super::Die(DeathImpulse);
 	
 }
@@ -134,7 +143,9 @@ void AAuraEnemy::HitReactTagChanged(const FGameplayTag CallbackTag, int32 NewCou
 	{
 		AuraAIController->GetBlackboardComponent()->SetValueAsBool(FName("HitReacting"), bHitReacting);	
 	}
-
+	UE_LOG(LogTemp, Warning, TEXT("[%s] %s count=%d stunned=%d hit=%d speed=%f"),
+		*GetName(), *CallbackTag.ToString(), NewCount, bIsStunned, bHitReacting,
+		GetCharacterMovement()->MaxWalkSpeed);
 }
 
 void AAuraEnemy::InitAbilityActorInfo()
@@ -157,8 +168,22 @@ void AAuraEnemy::InitializeDefaultAttributes() const
 void AAuraEnemy::StunTagChanged(const FGameplayTag CallbackTag, int32 NewCount)
 {
 	Super::StunTagChanged(CallbackTag, NewCount);
+	GetCharacterMovement()->MaxWalkSpeed = (bHitReacting || bIsStunned || bIsBeingShocked) ? 0.f : BaseWalkSpeed;
 	if (AuraAIController && AuraAIController->GetBlackboardComponent())
 	{
 		AuraAIController->GetBlackboardComponent()->SetValueAsBool(FName("Stunned"), bIsStunned);	
+	}
+}
+
+void AAuraEnemy::SetIsBeingShocked_Implementation(bool bInShock)
+{
+	Super::SetIsBeingShocked_Implementation(bInShock);
+
+	GetCharacterMovement()->MaxWalkSpeed =
+		(bHitReacting || bIsStunned || bIsBeingShocked) ? 0.f : BaseWalkSpeed;
+
+	if (AuraAIController && AuraAIController->GetBlackboardComponent())
+	{
+		AuraAIController->GetBlackboardComponent()->SetValueAsBool(FName("Shocked"), bIsBeingShocked);
 	}
 }

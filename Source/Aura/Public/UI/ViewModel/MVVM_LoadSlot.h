@@ -25,6 +25,7 @@ public:
 	void SetMapName(FString InMapName);
 	void SetPlayerStartTag(FName InPlayerStartTag);
 	void SetPlayerLevel(int32 InPlayerLevel);
+	void SetMapAssetName(FName InMapAssetName);
 	
 	FString GetLoadSlotName() const {return LoadSlotName;};
 	FString GetPlayerName() const {return PlayerName;};
@@ -32,6 +33,7 @@ public:
 	FString GetMapName() const {return MapName;};
 	FName GetPlayerStartTag() const {return PlayerStartTag;};
 	int32 GetPlayerLevel() const {return PlayerLevel;};
+	FName GetMapAssetName() const {return MapAssetName;};
 
 	UPROPERTY(BlueprintAssignable)
 	FSetWidgetSwitcherIndex SetWidgetSwitcherIndex;
@@ -62,4 +64,8 @@ private:
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, FieldNotify, Setter, Getter, meta = (AllowPrivateAccess = "true"))
 	int32 PlayerLevel;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, FieldNotify, Setter, Getter, meta = (AllowPrivateAccess = "true"))
+	FName MapAssetName;
+	
 };

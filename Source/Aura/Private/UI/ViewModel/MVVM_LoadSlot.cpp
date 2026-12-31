@@ -33,6 +33,11 @@ void UMVVM_LoadSlot::SetPlayerLevel(int32 InPlayerLevel)
 	UE_MVVM_SET_PROPERTY_VALUE(PlayerLevel, InPlayerLevel);
 }
 
+void UMVVM_LoadSlot::SetMapAssetName(FName InMapAssetName)
+{
+	UE_MVVM_SET_PROPERTY_VALUE(MapAssetName, InMapAssetName);
+}
+
 void UMVVM_LoadSlot::InitializeSlot()
 {
 	const int32 WidgetSwitcherIndex = SlotStatus.GetValue();

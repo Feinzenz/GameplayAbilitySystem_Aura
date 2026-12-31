@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "Character/AuraCharacterBase.h"
 #include "Interaction/EnemyInterface.h"
+#include "Interaction/HighlightInterface.h"
 #include "UI/WidgetController/OverlayWidgetController.h"
 #include "AuraEnemy.generated.h"
 
@@ -16,7 +17,7 @@ class AAuraAIController;
  * 
  */
 UCLASS()
-class AURA_API AAuraEnemy : public AAuraCharacterBase, public IEnemyInterface
+class AURA_API AAuraEnemy : public AAuraCharacterBase, public IEnemyInterface, public IHighlightInterface
 {
 	GENERATED_BODY()
 	
@@ -24,9 +25,10 @@ public:
 	AAuraEnemy();
 	virtual void PossessedBy(AController* installedController) override;
 	
-	//Enemy Interface
-	virtual void HighlightActor() override;
-	virtual void UnHighlightActor() override;
+	//Highlight Interface
+	virtual void HighlightActor_Implementation() override;
+	virtual void UnHighlightActor_Implementation() override;
+	virtual void SetMoveToLocation_Implementation(FVector& OutDestination) override;
 	//End Enemy Interface
 	
 	/*Combat Interface*/
@@ -53,6 +55,8 @@ public:
 	
 	UPROPERTY(BlueprintReadWrite, Category = "Combat")
 	TObjectPtr<AActor> CombatTarget;
+	
+	void SetLevel(int32 InLevel) {Level = InLevel;};
 		
 protected:
 	virtual void BeginPlay() override;
@@ -60,6 +64,7 @@ protected:
 	virtual void InitAbilityActorInfo() override;
 	virtual void InitializeDefaultAttributes() const override;
 	virtual void StunTagChanged(const FGameplayTag CallbackTag, int32 NewCount) override;
+	virtual void SetIsBeingShocked_Implementation(bool bInShock) override;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Character Class Defaults")
 	int32 Level = 1;
@@ -73,5 +78,6 @@ protected:
 	UPROPERTY()
 	TObjectPtr<AAuraAIController> AuraAIController;
 	
-
+	UFUNCTION(BlueprintImplementableEvent)
+	void SpawnLoot();
 };

@@ -68,7 +68,7 @@ struct FSavedAbility
 	FGameplayTag AbilitySlot = FGameplayTag();
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
-	int32 AbilityLevel;
+	int32 AbilityLevel = 1;
 		
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
 	FGameplayTag AbilityType = FGameplayTag();
@@ -100,6 +100,9 @@ public:
 	
 	UPROPERTY()
 	FString MapName = FString("Default Map Name");
+	
+	UPROPERTY()
+	FString MapAssetName = FString("Default Map Asset Name");
 	
 	UPROPERTY()
 	FName PlayerStartTag;
